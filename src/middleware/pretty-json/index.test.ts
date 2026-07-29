@@ -73,4 +73,23 @@ describe('JSON pretty by Middleware', () => {
   "message": "Hono!"
 }`)
   })
+
+  it('Should prettify structured-suffix JSON and preserve response metadata', async () => {
+    const app = new Hono()
+    app.use('*', prettyJSON({ force: true }))
+    app.get('/', (c) =>
+      c.json({ title: 'Not Found' }, 404, {
+        'Content-Type': 'application/problem+json',
+        'X-Custom-Header': 'preserved',
+      })
+    )
+
+    const res = await app.request('http://localhost/')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Content-Type')).toBe('application/problem+json')
+    expect(res.headers.get('X-Custom-Header')).toBe('preserved')
+    expect(await res.text()).toBe(`{
+  "title": "Not Found"
+}`)
+  })
 })
