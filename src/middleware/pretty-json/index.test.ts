@@ -73,4 +73,23 @@ describe('JSON pretty by Middleware', () => {
   "message": "Hono!"
 }`)
   })
+
+  it('Should return pretty structured-suffix JSON without changing response metadata', async () => {
+    const app = new Hono()
+    app.use('*', prettyJSON())
+    app.get('/', (c) =>
+      c.json({ title: 'Not Found' }, 404, {
+        'Content-Type': 'application/problem+json',
+        'X-Request-Id': 'request-id',
+      })
+    )
+
+    const res = await app.request('http://localhost/?pretty')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Content-Type')).toBe('application/problem+json')
+    expect(res.headers.get('X-Request-Id')).toBe('request-id')
+    expect(await res.text()).toBe(`{
+  "title": "Not Found"
+}`)
+  })
 })
