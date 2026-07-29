@@ -17,6 +17,25 @@ describe('JSON pretty by Middleware', () => {
 }`)
   })
 
+  it('Should return pretty structured-suffix JSON without changing response metadata', async () => {
+    const app = new Hono()
+    app.use('*', prettyJSON())
+    app.get('/', (c) =>
+      c.body('{"title":"Invalid request"}', 422, {
+        'Content-Type': 'application/problem+json',
+        'X-Problem': 'true',
+      })
+    )
+
+    const res = await app.request('http://localhost/?pretty')
+    expect(res.status).toBe(422)
+    expect(res.headers.get('Content-Type')).toBe('application/problem+json')
+    expect(res.headers.get('X-Problem')).toBe('true')
+    expect(await res.text()).toBe(`{
+  "title": "Invalid request"
+}`)
+  })
+
   it('Should return pretty JSON output with 4 spaces', async () => {
     const app = new Hono()
     app.use('*', prettyJSON({ space: 4 }))
