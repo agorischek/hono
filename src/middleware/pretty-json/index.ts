@@ -48,7 +48,7 @@ export const prettyJSON = (options?: PrettyOptions): MiddlewareHandler => {
   return async function prettyJSON(c, next) {
     const pretty = options?.force || c.req.query(targetQuery) || c.req.query(targetQuery) === ''
     await next()
-    if (pretty && c.res.headers.get('Content-Type')?.startsWith('application/json')) {
+    if (pretty && /^application\/(?:json|[^;]+\+json)(?:;|$)/.test(c.res.headers.get('Content-Type') ?? '')) {
       const obj = await c.res.json()
       c.res = new Response(JSON.stringify(obj, null, options?.space ?? 2), c.res)
     }
